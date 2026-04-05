@@ -79,6 +79,8 @@ docker compose up --build
 
 - `SPRING_PROFILES_ACTIVE=dev`
 - `JWT_SECRET=your-long-random-secret-at-least-32-chars`
+- `CARD_ENCRYPTION_KEY=<base64-encoded AES key>`
+- `CARD_HASH_SECRET=<long-random-secret-for-HMAC>`
 - `SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<db>`
 - `SPRING_DATASOURCE_USERNAME=<db_user>`
 - `SPRING_DATASOURCE_PASSWORD=<db_password>`
@@ -176,7 +178,12 @@ docker compose logs -f bank-app
 ## Безопасность
 
 - JWT secret задается через переменную окружения `JWT_SECRET`
-- Шифрование номера карты выполняется через AES utility + JPA converter (прозрачно для сервисного слоя)
+- Валидация JWT дополнительно проверяет issuer/audience с учетом допустимого clock skew
+- Вход защищен от brute-force через ограничение частоты неуспешных попыток
+- Шифрование номера карты выполняется через AES-GCM utility + JPA converter (прозрачно для сервисного слоя)
+- Уникальность карты контролируется через HMAC-SHA256 hash (`card_number_hash`), без хранения открытого номера
+- Включены строгие HTTP security headers (CSP, HSTS, запрет frame, referrer policy, permissions policy)
+- CORS настраивается явно через `CORS_ALLOWED_ORIGINS`
 - Для всех запросов/ответов используются DTO; сущности напрямую в API не отдаются
 
 ## Пример запроса логина

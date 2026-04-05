@@ -30,7 +30,7 @@ class AuthIntegrationTest {
     void shouldLoginWithSampleUser() throws Exception {
         String registerPayload = objectMapper.writeValueAsString(Map.of(
                 "email", "integration.user@bank.local",
-                "password", "password",
+                "password", "StrongPass!123",
                 "fullName", "Integration User"));
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -41,7 +41,7 @@ class AuthIntegrationTest {
 
         String loginPayload = objectMapper.writeValueAsString(Map.of(
                 "email", "integration.user@bank.local",
-                "password", "password"));
+                "password", "StrongPass!123"));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)

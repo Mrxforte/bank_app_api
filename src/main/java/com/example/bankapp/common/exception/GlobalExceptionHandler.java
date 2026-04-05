@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -47,8 +48,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiErrorResponse> handleBusiness(BusinessException ex, HttpServletRequest request,
             Locale locale) {
-        return ResponseEntity.badRequest().body(baseError(HttpStatus.BAD_REQUEST, localized(ex.getMessageKey(), locale),
-                request.getRequestURI(), Map.of()));
+        HttpStatus status = ex.getStatus();
+        return ResponseEntity.status(status)
+                .body(baseError(status, localized(ex.getMessageKey(), locale), request.getRequestURI(), Map.of()));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -62,6 +64,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleForbidden(HttpServletRequest request, Locale locale) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(baseError(HttpStatus.FORBIDDEN, localized("error.auth.forbidden", locale),
+                        request.getRequestURI(), Map.of()));
+    }
+
+    @ExceptionHandler(RequestRejectedException.class)
+    public ResponseEntity<ApiErrorResponse> handleRejectedRequest(HttpServletRequest request, Locale locale) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(baseError(HttpStatus.BAD_REQUEST, localized("error.security.rejected-request", locale),
                         request.getRequestURI(), Map.of()));
     }
 

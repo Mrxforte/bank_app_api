@@ -1,7 +1,9 @@
 package com.example.bankapp.common.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,6 +15,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -33,6 +36,8 @@ public class JwtService {
         return Jwts.builder()
                 .subject(userDetails.getUsername())
                 .claim("roles", roles)
+                .issuer(properties.issuer())
+                .audience().add(properties.audience()).and()
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(getSigningKey())
@@ -44,8 +49,16 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        String username = extractUsername(token);
-        return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+        Claims claims = extractAllClaims(token);
+        String username = claims.getSubject();
+        String issuer = claims.getIssuer();
+        Set<String> audience = claims.getAudience();
+
+        return username.equals(userDetails.getUsername())
+                && !isTokenExpired(token)
+                && properties.issuer().equals(issuer)
+                && audience != null
+                && audience.contains(properties.audience());
     }
 
     private boolean isTokenExpired(String token) {
@@ -59,15 +72,26 @@ public class JwtService {
     }
 
     private Claims extractAllClaims(String token) {
-        return Jwts.parser()
+        Jws<Claims> jws = Jwts.parser()
                 .verifyWith(getSigningKey())
+                .clockSkewSeconds(properties.clockSkewSeconds())
                 .build()
-                .parseSignedClaims(token)
-                .getPayload();
+                .parseSignedClaims(token);
+        return jws.getPayload();
     }
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes;
+        try {
+            keyBytes = Decoders.BASE64.decode(properties.secret());
+        } catch (IllegalArgumentException ex) {
+            keyBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
+        }
+
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT secret key must be at least 32 bytes");
+        }
+
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

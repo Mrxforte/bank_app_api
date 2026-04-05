@@ -1,6 +1,7 @@
 CREATE TABLE cards (
     id BIGSERIAL PRIMARY KEY,
-    card_number VARCHAR(255) NOT NULL UNIQUE,
+    card_number VARCHAR(255) NOT NULL,
+    card_number_hash VARCHAR(64) NOT NULL UNIQUE,
     balance NUMERIC(19,2) NOT NULL,
     expiry_date DATE NOT NULL,
     status VARCHAR(20) NOT NULL,

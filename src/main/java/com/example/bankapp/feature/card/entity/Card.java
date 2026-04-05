@@ -38,8 +38,11 @@ public class Card {
     private Long id;
 
     @Convert(converter = CardNumberEncryptConverter.class)
-    @Column(name = "card_number", nullable = false, unique = true, length = 255)
+    @Column(name = "card_number", nullable = false, length = 255)
     private String cardNumber;
+
+    @Column(name = "card_number_hash", nullable = false, unique = true, length = 64)
+    private String cardNumberHash;
 
     @Column(nullable = false)
     private BigDecimal balance;

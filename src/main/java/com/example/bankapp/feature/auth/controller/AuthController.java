@@ -4,6 +4,7 @@ import com.example.bankapp.feature.auth.dto.AuthResponseDto;
 import com.example.bankapp.feature.auth.dto.LoginRequestDto;
 import com.example.bankapp.feature.auth.dto.RegisterRequestDto;
 import com.example.bankapp.feature.auth.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +30,15 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponseDto login(@Valid @RequestBody LoginRequestDto request) {
-        return authService.login(request);
+    public AuthResponseDto login(@Valid @RequestBody LoginRequestDto request, HttpServletRequest httpServletRequest) {
+        return authService.login(request, extractClientIp(httpServletRequest));
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

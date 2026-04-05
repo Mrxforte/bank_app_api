@@ -2,6 +2,7 @@ package com.example.bankapp.feature.card.service;
 
 import com.example.bankapp.common.exception.BusinessException;
 import com.example.bankapp.common.security.CurrentUserService;
+import com.example.bankapp.common.util.CardNumberHashing;
 import com.example.bankapp.common.util.CardMaskingUtil;
 import com.example.bankapp.feature.card.dto.CardCreateRequestDto;
 import com.example.bankapp.feature.card.dto.CardResponseDto;
@@ -45,12 +46,14 @@ public class CardService {
         User owner = userRepository.findById(request.ownerId())
                 .orElseThrow(() -> new BusinessException("error.user.not-found"));
 
-        cardRepository.findByCardNumber(request.cardNumber()).ifPresent(c -> {
+        String cardNumberHash = CardNumberHashing.hash(request.cardNumber());
+        cardRepository.findByCardNumberHash(cardNumberHash).ifPresent(c -> {
             throw new BusinessException("error.card.number-exists");
         });
 
         Card card = Card.builder()
                 .cardNumber(request.cardNumber())
+                .cardNumberHash(cardNumberHash)
                 .expiryDate(request.expiryDate())
                 .balance(request.initialBalance())
                 .status(CardStatus.ACTIVE)

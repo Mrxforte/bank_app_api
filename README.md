@@ -81,6 +81,8 @@ This app can be deployed to any host that supports Docker or Java.
 
 - `SPRING_PROFILES_ACTIVE=dev`
 - `JWT_SECRET=your-long-random-secret-at-least-32-chars`
+- `CARD_ENCRYPTION_KEY=<base64-encoded AES key>`
+- `CARD_HASH_SECRET=<long-random-secret-for-HMAC>`
 - `SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<db>`
 - `SPRING_DATASOURCE_USERNAME=<db_user>`
 - `SPRING_DATASOURCE_PASSWORD=<db_password>`
@@ -178,7 +180,12 @@ Pagination defaults to `page=0&size=10`.
 ## Security notes
 
 - JWT secret is externalized via `JWT_SECRET`
-- Card number encryption uses AES utility + JPA converter for transparent persistence
+- JWT validation enforces issuer/audience with clock skew tolerance
+- Login is protected by in-memory brute-force throttling
+- Card number encryption uses AES-GCM utility + JPA converter for transparent persistence
+- Card uniqueness uses HMAC-SHA256 hash storage (`card_number_hash`) instead of plaintext/encrypted equality checks
+- Strict HTTP headers are enabled (CSP, HSTS, frame deny, referrer policy, permissions policy)
+- CORS is explicitly configured via `CORS_ALLOWED_ORIGINS`
 - DTOs are used for all API responses/requests; entities are never returned directly
 
 ## Example login request

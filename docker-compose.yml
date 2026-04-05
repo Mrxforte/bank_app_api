@@ -24,6 +24,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: dev
       JWT_SECRET: ChangeThisSecretKeyForJwtSigning1234567890
+      CARD_ENCRYPTION_KEY: ReplaceWithBase64AesKey
+      CARD_HASH_SECRET: ReplaceWithStrongCardHashSecret
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bank_db
       SPRING_DATASOURCE_USERNAME: bank_user
       SPRING_DATASOURCE_PASSWORD: bank_password

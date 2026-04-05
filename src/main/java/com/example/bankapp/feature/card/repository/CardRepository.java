@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface CardRepository extends JpaRepository<Card, Long>, JpaSpecificationExecutor<Card> {
 
-    Optional<Card> findByCardNumber(String cardNumber);
+    Optional<Card> findByCardNumberHash(String cardNumberHash);
 
     Page<Card> findByOwnerIdAndStatus(Long ownerId, CardStatus status, Pageable pageable);
 }

@@ -1,5 +1,6 @@
 package com.example.bankapp.feature.card.service;
 
+import com.example.bankapp.common.util.InputSanitizer;
 import com.example.bankapp.feature.card.entity.Card;
 import com.example.bankapp.feature.card.entity.CardStatus;
 import org.springframework.data.jpa.domain.Specification;
@@ -28,9 +29,16 @@ public final class CardSpecifications {
     }
 
     public static Specification<Card> ownerNameContains(String ownerName) {
-        return ownerName == null || ownerName.isBlank()
-                ? null
-                : (root, query, cb) -> cb.like(cb.lower(root.get("owner").get("fullName")),
-                        "%" + ownerName.toLowerCase() + "%");
+        if (ownerName == null || ownerName.isBlank()) {
+            return null;
+        }
+
+        String sanitized = InputSanitizer.sanitizeFreeText(ownerName).toLowerCase();
+        String escapedPattern = InputSanitizer.escapeSqlLikePattern(sanitized);
+
+        return (root, query, cb) -> cb.like(
+                cb.lower(root.get("owner").get("fullName")),
+                "%" + escapedPattern + "%",
+                '\\');
     }
 }

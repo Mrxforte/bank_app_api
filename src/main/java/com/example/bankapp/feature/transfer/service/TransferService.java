@@ -36,6 +36,10 @@ public class TransferService {
 
     @Transactional
     public TransferResponseDto transfer(TransferRequestDto request) {
+        if (request.sourceCardId().equals(request.targetCardId())) {
+            throw new BusinessException("error.transfer.same-card");
+        }
+
         Card source = cardRepository.findById(request.sourceCardId())
                 .orElseThrow(() -> new BusinessException("error.card.not-found"));
         Card target = cardRepository.findById(request.targetCardId())

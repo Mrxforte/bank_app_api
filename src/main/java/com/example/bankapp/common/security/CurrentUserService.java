@@ -21,7 +21,7 @@ public class CurrentUserService {
         if (authentication == null || authentication.getName() == null) {
             throw new BusinessException("error.auth.unauthorized");
         }
-        return userRepository.findByEmail(authentication.getName())
+        return userRepository.findByEmailIgnoreCase(authentication.getName())
                 .orElseThrow(() -> new BusinessException("error.user.not-found"));
     }
 

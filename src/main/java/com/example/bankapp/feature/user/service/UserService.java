@@ -2,6 +2,7 @@ package com.example.bankapp.feature.user.service;
 
 import com.example.bankapp.common.exception.BusinessException;
 import com.example.bankapp.common.security.CurrentUserService;
+import com.example.bankapp.common.util.InputSanitizer;
 import com.example.bankapp.feature.user.dto.UserResponseDto;
 import com.example.bankapp.feature.user.mapper.UserMapper;
 import com.example.bankapp.feature.user.repository.UserRepository;
@@ -31,7 +32,8 @@ public class UserService {
             throw new BusinessException("error.auth.forbidden");
         }
         if (fullName != null && !fullName.isBlank()) {
-            return userRepository.findByFullNameContainingIgnoreCase(fullName, pageable).map(userMapper::toDto);
+            String sanitized = InputSanitizer.sanitizeFreeText(fullName);
+            return userRepository.findByFullNameContainingIgnoreCase(sanitized, pageable).map(userMapper::toDto);
         }
         return userRepository.findAll(pageable).map(userMapper::toDto);
     }
