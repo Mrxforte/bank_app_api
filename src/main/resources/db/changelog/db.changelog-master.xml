@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <changeSet id="1" author="copilot">
+        <sqlFile path="db/changelog/V1__create_users.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="2" author="copilot">
+        <sqlFile path="db/changelog/V2__create_cards.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="3" author="copilot">
+        <sqlFile path="db/changelog/V3__insert_sample_data.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+</databaseChangeLog>
